@@ -5,37 +5,18 @@ namespace GeorgRinger\NewsFilter\Domain\Repository;
 class CategoryRepository extends \GeorgRinger\News\Domain\Repository\CategoryRepository
 {
     /**
-     * Find categories by a given pid
+     * Delegates to {@see \GeorgRinger\News\Domain\Repository\CategoryRepository::findByIdList()}.
      *
-     * @param array $idList list of id s
-     * @param array $ordering ordering
-     * @return QueryInterface
+     * Retained for callers that use this name; behaviour matches the parent (including language
+     * overlay of category UIDs when overlays apply).
+     *
+     * @param array<int, int> $idList Category UIDs
+     * @param array<string, string> $ordering Property name => `ASC` or `DESC`
+     * @param string|null $startingPoint Optional comma-separated storage page ids (same as parent)
+     * @return \TYPO3\CMS\Extbase\Persistence\QueryResultInterface<\GeorgRinger\News\Domain\Model\Category>
      */
     public function findByIdListWithLanguageSupport(array $idList, array $ordering = [], $startingPoint = null)
     {
-        if (empty($idList)) {
-            throw new \InvalidArgumentException('The given id list is empty.', 1484823597);
-        }
-        $query = $this->createQuery();
-        $query->getQuerySettings()->setRespectStoragePage(false);
-        $query->getQuerySettings()->setRespectSysLanguage(true);
-
-        if (count($ordering) > 0) {
-            $query->setOrderings($ordering);
-        }
-        $this->overlayTranslatedCategoryIds($idList);
-
-        $conditions = [];
-        $conditions[] = $query->in('uid', $idList);
-
-        if (is_null($startingPoint) === false) {
-            $conditions[] = $query->in('pid', GeneralUtility::trimExplode(',', $startingPoint, true));
-        }
-
-        return $query->matching(
-            $query->logicalAnd(
-                ...$conditions
-            )
-        )->execute();
+        return $this->findByIdList($idList, $ordering, $startingPoint);
     }
 }
