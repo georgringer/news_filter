@@ -11,7 +11,7 @@ This extension has been sponsored by [University Basel](https://www.unibas.ch)
 
 ## Requirements
 
-- TYPO3 11.5 or 12.4
+- TYPO3 11.5, 12.4 or 13.4
 - EXT:news 11.x
 
 ## Usage
